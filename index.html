@@ -79,10 +79,12 @@
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
   nav{position:fixed; left:0; right:0; bottom:0; z-index:8; background:rgba(13,17,26,.92); backdrop-filter:blur(14px);
       border-top:1px solid var(--line); display:flex; padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
-  nav button{flex:1; background:none; border:none; color:var(--muted); font-size:11px; display:flex; flex-direction:column;
-             align-items:center; gap:3px; padding:6px 0; cursor:pointer; font-family:inherit}
-  nav button span{font-size:20px}
+  nav button{flex:1; background:none; border:none; color:var(--muted); font-family:inherit; display:flex; flex-direction:column;
+             align-items:center; gap:4px; padding:7px 0 6px; cursor:pointer}
+  nav button svg{width:23px; height:23px; display:block}
+  nav button .lbl{font-size:10.5px; font-weight:500; letter-spacing:.2px}
   nav button.on{color:var(--accent)}
+  nav button.on .lbl{font-weight:600}
   .center{text-align:center}
   .muted{color:var(--muted)}
   .btn2{display:block; width:100%; text-align:center; text-decoration:none; margin-bottom:9px; padding:12px;
@@ -105,9 +107,18 @@
   <div class="toast" id="toast"></div>
 
   <nav>
-    <button data-v="store" class="on"><span>🛍</span><i id="tab1">Магазин</i></button>
-    <button data-v="profile"><span>👤</span><i id="tab2">Профиль</i></button>
-    <button data-v="support"><span>💬</span><i id="tab3">Поддержка</i></button>
+    <button data-v="store" class="on">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 7.5h11.6l1.1 12a1.6 1.6 0 0 1-1.6 1.7H6.7a1.6 1.6 0 0 1-1.6-1.7l1.1-12z"/><path d="M8.8 10V6.6a3.2 3.2 0 0 1 6.4 0V10"/></svg>
+      <span class="lbl" id="tab1">Магазин</span>
+    </button>
+    <button data-v="profile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20.2c1.2-3.7 4-5.2 7.2-5.2s6 1.5 7.2 5.2"/></svg>
+      <span class="lbl" id="tab2">Профиль</span>
+    </button>
+    <button data-v="support">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.6a8.1 8.1 0 0 1-8.5 7.9c-1 0-2-.2-2.9-.5L4 20.5l1.6-4.4a7.7 7.7 0 0 1-1.6-4.5 8.1 8.1 0 0 1 16.5 0z"/></svg>
+      <span class="lbl" id="tab3">Поддержка</span>
+    </button>
   </nav>
 
 <script>
