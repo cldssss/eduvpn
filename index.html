@@ -127,7 +127,10 @@ try{ tg.ready(); tg.expand(); tg.setHeaderColor('#0b0e14'); tg.setBackgroundColo
 
 const P = new URLSearchParams(location.search);
 const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
-const botName = (P.get('bot') || '').replace(/[^A-Za-z0-9_]/g, '');
+let botName = (P.get('bot') || '').replace(/[^A-Za-z0-9_]/g, '');
+if (botName) { try{ localStorage.setItem('eduvpn_bot', botName); }catch(e){} }
+else { try{ botName = (localStorage.getItem('eduvpn_bot') || '').replace(/[^A-Za-z0-9_]/g, ''); }catch(e){} }
+const viaBot = P.get('via') === 'bot';
 let lang = 'ru';
 const lc = ((user && user.language_code) || P.get('lg') || 'ru').split('-')[0].toLowerCase();
 if (['ru','en','it','es','de'].includes(lc)) lang = lc;
@@ -157,7 +160,8 @@ const PL = {
       buy:'Купить', best:'Хит', method_t:'Способ оплаты', method_s:'Заказ оформится в чате бота',
       m_stars:'Telegram Stars', m_stars_s:'Оплата звёздами Telegram', m_crypto:'CryptoBot', m_crypto_s:'Оплата криптовалютой',
       m_manual:'Вручную', m_manual_s:'Перевод администратору',
-      sent:'Заказ отправлен в чат 👇', days:'дней', active:'Подписка активна', until:'до',
+      sent:'Заказ отправлен в чат 👇',
+      send_chat:'Сейчас откроется чат бота — нажми «Отправить» 👇', no_bot:'Не удалось определить бота. Открой приложение кнопкой 🚀 из чата бота.', days:'дней', active:'Подписка активна', until:'до',
       none_sub:'Подписка не активна', none_hint:'Оформи подписку во вкладке «Магазин».',
       unknown:'Статус подписки не загружен', unknown_hint:'Открой приложение кнопкой 🚀 из чата бота, чтобы увидеть статус подписки.',
       open_bot:'Открыть бота', id_copy:'Копировать ID', copied:'Скопировано ✓',
@@ -170,7 +174,8 @@ const PL = {
       buy:'Buy', best:'Top', method_t:'Payment method', method_s:'The order will appear in the bot chat',
       m_stars:'Telegram Stars', m_stars_s:'Pay with Telegram stars', m_crypto:'CryptoBot', m_crypto_s:'Pay with crypto',
       m_manual:'Manual', m_manual_s:'Transfer to admin',
-      sent:'Order sent to the chat 👇', days:'days', active:'Subscription active', until:'until',
+      sent:'Order sent to the chat 👇',
+      send_chat:'The bot chat will open — press "Send" 👇', no_bot:'Couldn't detect the bot. Open the app with the 🚀 button from the bot chat.', days:'days', active:'Subscription active', until:'until',
       none_sub:'No active subscription', none_hint:'Get a plan in the Store tab.',
       unknown:'Subscription status not loaded', unknown_hint:'Open the app with the 🚀 button in the bot chat to see your status.',
       open_bot:'Open bot', id_copy:'Copy ID', copied:'Copied ✓',
@@ -183,7 +188,8 @@ const PL = {
       buy:'Acquista', best:'Top', method_t:'Metodo di pagamento', method_s:'L\'ordine apparirà nella chat del bot',
       m_stars:'Telegram Stars', m_stars_s:'Paga con le stelle Telegram', m_crypto:'CryptoBot', m_crypto_s:'Paga in criptovaluta',
       m_manual:'Manuale', m_manual_s:'Bonifico all\'amministratore',
-      sent:'Ordine inviato alla chat 👇', days:'giorni', active:'Abbonamento attivo', until:'fino al',
+      sent:'Ordine inviato alla chat 👇',
+      send_chat:'Si aprirà la chat del bot — premi "Invia" 👇', no_bot:'Impossibile rilevare il bot. Apri l'app con il pulsante 🚀 dalla chat del bot.', days:'giorni', active:'Abbonamento attivo', until:'fino al',
       none_sub:'Nessun abbonamento attivo', none_hint:'Acquista un piano nella scheda «Negozio».',
       unknown:'Stato abbonamento non caricato', unknown_hint:'Apri l\'app con il pulsante 🚀 dalla chat del bot.',
       open_bot:'Apri il bot', id_copy:'Copia ID', copied:'Copiato ✓',
@@ -196,7 +202,8 @@ const PL = {
       buy:'Comprar', best:'Top', method_t:'Método de pago', method_s:'El pedido aparecerá en el chat del bot',
       m_stars:'Telegram Stars', m_stars_s:'Paga con estrellas de Telegram', m_crypto:'CryptoBot', m_crypto_s:'Paga con criptomonedas',
       m_manual:'Manual', m_manual_s:'Transferencia al administrador',
-      sent:'Pedido enviado al chat 👇', days:'días', active:'Suscripción activa', until:'hasta',
+      sent:'Pedido enviado al chat 👇',
+      send_chat:'Se abrirá el chat del bot — pulsa «Enviar» 👇', no_bot:'No se pudo detectar el bot. Abre la app con el botón 🚀 desde el chat del bot.', days:'días', active:'Suscripción activa', until:'hasta',
       none_sub:'Suscripción no activa', none_hint:'Contrata un plan en la pestaña «Tienda».',
       unknown:'Estado de suscripción no cargado', unknown_hint:'Abre la app con el botón 🚀 desde el chat del bot.',
       open_bot:'Abrir el bot', id_copy:'Copiar ID', copied:'Copiado ✓',
@@ -209,7 +216,8 @@ const PL = {
       buy:'Kaufen', best:'Top', method_t:'Zahlungsmethode', method_s:'Die Bestellung erscheint im Bot-Chat',
       m_stars:'Telegram Stars', m_stars_s:'Mit Telegram-Sternen zahlen', m_crypto:'CryptoBot', m_crypto_s:'Mit Krypto zahlen',
       m_manual:'Manuell', m_manual_s:'Überweisung an den Admin',
-      sent:'Bestellung an den Chat gesendet 👇', days:'Tage', active:'Abonnement aktiv', until:'bis',
+      sent:'Bestellung an den Chat gesendet 👇',
+      send_chat:'Der Bot-Chat öffnet sich — tippe auf „Senden“ 👇', no_bot:'Bot konnte nicht erkannt werden. Öffne die App über die 🚀-Schaltfläche im Bot-Chat.', days:'Tage', active:'Abonnement aktiv', until:'bis',
       none_sub:'Kein aktives Abonnement', none_hint:'Wähle einen Tarif im Shop-Tab.',
       unknown:'Abonnement-Status nicht geladen', unknown_hint:'Öffne die App über die 🚀-Taste im Bot-Chat.',
       open_bot:'Bot öffnen', id_copy:'ID kopieren', copied:'Kopiert ✓',
@@ -289,24 +297,25 @@ document.getElementById('sheetbg').onclick = closeSheet;
 function confirmBuy(planKey, method){
   closeSheet();
   try{ tg.HapticFeedback && tg.HapticFeedback.impactOccurred('medium'); }catch(e){}
-  /* Приложение открыто кнопкой ПОД сообщением бота — sendData дойдёт напрямую */
-  if (P.get('via') === 'bot'){
+  if (viaBot) {
+    // Приложение открыто кнопкой из чата бота — sendData дойдёт
     toast(T.sent);
     setTimeout(() => {
       tg.sendData(JSON.stringify({ action: 'buy', plan: planKey, method: method }));
     }, 650);
-    return;
-  }
-  /* Круглая кнопка меню или ссылка: sendData оттуда молча теряется Telegram'ом.
-     Обходной путь — deep-link в чат бота с готовой командой /start buy_... */
-  if (botName){
-    toast(T.method_s);
+  } else if (botName) {
+    // Открыто из меню/ссылки — sendData из Telegram молча теряется.
+    // Открываем чат бота с готовой командой: счёт выставится сразу.
+    const cmd = '/start buy_' + planKey + '_' + method;
+    const url = 'https://t.me/' + botName + '?start=' + encodeURIComponent(cmd);
+    toast(T.send_chat);
     setTimeout(() => {
-      try{ tg.openTelegramLink('https://t.me/' + botName + '?start=buy_' + planKey + '_' + method); }catch(e){}
+      if (tg.openTelegramLink) { tg.openTelegramLink(url); }
+      else { window.open(url, '_blank'); }
     }, 650);
-    return;
+  } else {
+    toast(T.no_bot);
   }
-  toast(T.no_tg);
 }
 
 /* ---------- Профиль ---------- */
