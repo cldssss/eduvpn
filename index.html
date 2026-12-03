@@ -289,10 +289,24 @@ document.getElementById('sheetbg').onclick = closeSheet;
 function confirmBuy(planKey, method){
   closeSheet();
   try{ tg.HapticFeedback && tg.HapticFeedback.impactOccurred('medium'); }catch(e){}
-  toast(T.sent);
-  setTimeout(() => {
-    tg.sendData(JSON.stringify({ action: 'buy', plan: planKey, method: method }));
-  }, 650);
+  /* Приложение открыто кнопкой ПОД сообщением бота — sendData дойдёт напрямую */
+  if (P.get('via') === 'bot'){
+    toast(T.sent);
+    setTimeout(() => {
+      tg.sendData(JSON.stringify({ action: 'buy', plan: planKey, method: method }));
+    }, 650);
+    return;
+  }
+  /* Круглая кнопка меню или ссылка: sendData оттуда молча теряется Telegram'ом.
+     Обходной путь — deep-link в чат бота с готовой командой /start buy_... */
+  if (botName){
+    toast(T.method_s);
+    setTimeout(() => {
+      try{ tg.openTelegramLink('https://t.me/' + botName + '?start=buy_' + planKey + '_' + method); }catch(e){}
+    }, 650);
+    return;
+  }
+  toast(T.no_tg);
 }
 
 /* ---------- Профиль ---------- */
